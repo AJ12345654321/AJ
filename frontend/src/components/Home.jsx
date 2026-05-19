@@ -1,109 +1,114 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 
-const MATH_SYMBOLS = ['+', '−', '×', '÷', '=', '%', '∑', 'π', '√', '²', '³', '∞'];
-
-function FloatingSymbol({ symbol, style }) {
-  return (
-    <span
-      className="absolute select-none pointer-events-none text-white/10 font-bold animate-pulse"
-      style={style}
-    >
-      {symbol}
-    </span>
-  );
-}
-
 export default function Home() {
   const navigate = useNavigate();
 
-  const symbols = React.useMemo(() =>
-    Array.from({ length: 30 }, (_, i) => ({
-      id: i,
-      symbol: MATH_SYMBOLS[i % MATH_SYMBOLS.length],
-      style: {
-        left: `${Math.random() * 95}%`,
-        top: `${Math.random() * 95}%`,
-        fontSize: `${Math.random() * 2 + 1}rem`,
-        animationDelay: `${Math.random() * 3}s`,
-        animationDuration: `${Math.random() * 2 + 2}s`,
-      },
-    })), []
-  );
-
   return (
-    <div className="min-h-screen gradient-bg math-bg relative overflow-hidden flex flex-col items-center justify-center px-4">
-      {/* Floating math symbols */}
-      {symbols.map((s) => (
-        <FloatingSymbol key={s.id} symbol={s.symbol} style={s.style} />
-      ))}
-
+    <div className="min-h-screen math-bg relative overflow-hidden flex flex-col items-center justify-center px-4" style={{ background: '#0a0a14' }}>
       {/* Glowing orbs */}
-      <div className="absolute top-1/4 -left-20 w-64 h-64 bg-purple-600/20 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/4 -right-20 w-80 h-80 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-1/4 -left-20 w-72 h-72 rounded-full blur-3xl pointer-events-none" style={{ background: 'rgba(124,58,237,0.15)' }} />
+      <div className="absolute bottom-1/4 -right-20 w-96 h-96 rounded-full blur-3xl pointer-events-none" style={{ background: 'rgba(79,70,229,0.12)' }} />
+      <div className="absolute top-3/4 left-1/3 w-64 h-64 rounded-full blur-3xl pointer-events-none" style={{ background: 'rgba(251,191,36,0.06)' }} />
 
       {/* Hero content */}
       <div className="relative z-10 text-center max-w-2xl mx-auto animate-fade-in">
-        {/* Logo */}
-        <div className="mb-6 inline-flex items-center justify-center w-24 h-24 rounded-3xl bg-gradient-to-br from-yellow-400 to-orange-500 shadow-2xl shadow-yellow-400/30 text-5xl">
+        {/* Logo icon */}
+        <div className="mb-6 inline-flex items-center justify-center w-24 h-24 rounded-3xl text-5xl shadow-2xl"
+             style={{ background: 'linear-gradient(135deg, #fbbf24, #f59e0b)', boxShadow: '0 0 60px rgba(251,191,36,0.4)' }}>
           🧮
         </div>
 
-        <h1 className="text-5xl sm:text-7xl font-black mb-4 bg-gradient-to-r from-yellow-400 via-orange-300 to-yellow-400 bg-clip-text text-transparent leading-tight">
+        <h1
+          className="text-6xl sm:text-8xl font-black mb-4 leading-tight"
+          style={{
+            background: 'linear-gradient(135deg, #fbbf24, #fde68a, #fbbf24)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            backgroundClip: 'text',
+            textShadow: 'none',
+            filter: 'drop-shadow(0 0 30px rgba(251,191,36,0.5))',
+          }}
+        >
           MatheDuell
         </h1>
 
-        <p className="text-xl sm:text-2xl text-white/70 mb-3 font-medium">
+        <p className="text-xl sm:text-2xl mb-2 font-semibold" style={{ color: 'rgba(255,255,255,0.7)' }}>
           Mathe lernen &amp; gegen Freunde spielen
         </p>
-
-        <p className="text-white/40 text-sm mb-12">
-          Addition · Subtraktion · Multiplikation · Division · Brüche
+        <p className="text-sm mb-12" style={{ color: 'rgba(255,255,255,0.35)' }}>
+          Münzen verdienen · Shop &amp; Upgrades · Live-Bestenliste
         </p>
 
         {/* Main action buttons */}
-        <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
+        <div className="flex flex-col sm:flex-row gap-4 justify-center mb-10">
           <button
-            onClick={() => navigate('/learn')}
-            className="group relative btn-primary text-lg py-5 px-10 rounded-2xl flex items-center justify-center gap-3 min-w-[200px]"
+            onClick={() => navigate('/host')}
+            className="group btn-primary text-xl py-5 px-10 rounded-2xl font-black flex items-center justify-center gap-3 min-w-[220px]"
           >
-            <span className="text-2xl group-hover:scale-110 transition-transform">📚</span>
-            <span>Lernen</span>
-            <span className="text-xs opacity-60 font-normal">Übungsaufgaben</span>
+            <span className="text-2xl group-hover:scale-110 transition-transform">👑</span>
+            Spiel erstellen
           </button>
 
           <button
-            onClick={() => navigate('/multiplayer')}
-            className="group relative bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-lg py-5 px-10 rounded-2xl flex items-center justify-center gap-3 min-w-[200px] transition-all duration-200 active:scale-95 shadow-lg hover:shadow-purple-500/30 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:ring-offset-2 focus:ring-offset-slate-900"
+            onClick={() => navigate('/join')}
+            className="group text-xl py-5 px-10 rounded-2xl font-black flex items-center justify-center gap-3 min-w-[220px] transition-all duration-200 active:scale-95 border-2"
+            style={{
+              background: 'rgba(124,58,237,0.2)',
+              borderColor: 'rgba(124,58,237,0.6)',
+              color: '#c4b5fd',
+              boxShadow: '0 0 20px rgba(124,58,237,0.2)',
+            }}
+            onMouseEnter={e => {
+              e.currentTarget.style.background = 'rgba(124,58,237,0.35)';
+              e.currentTarget.style.boxShadow = '0 0 40px rgba(124,58,237,0.4)';
+            }}
+            onMouseLeave={e => {
+              e.currentTarget.style.background = 'rgba(124,58,237,0.2)';
+              e.currentTarget.style.boxShadow = '0 0 20px rgba(124,58,237,0.2)';
+            }}
           >
-            <span className="text-2xl group-hover:scale-110 transition-transform">⚔️</span>
-            <span>Mehrspieler Duell</span>
-            <span className="text-xs opacity-70 font-normal">Gegen Freunde</span>
+            <span className="text-2xl group-hover:scale-110 transition-transform">🎮</span>
+            Spiel beitreten
           </button>
         </div>
 
         {/* Feature badges */}
-        <div className="flex flex-wrap justify-center gap-3">
+        <div className="flex flex-wrap justify-center gap-3 mb-8">
           {[
-            { icon: '🎯', text: '3 Schwierigkeitsstufen' },
-            { icon: '🏆', text: 'Erster zu 10 Punkten gewinnt' },
-            { icon: '⚡', text: 'Echtzeit-Duell' },
-            { icon: '📱', text: 'Mobilfreundlich' },
+            { icon: '📊', text: 'Live-Bestenliste' },
+            { icon: '🛒', text: 'Shop & Upgrades' },
+            { icon: '👥', text: 'Bis zu 30 Spieler' },
           ].map(({ icon, text }) => (
             <span
               key={text}
-              className="inline-flex items-center gap-2 bg-white/5 border border-white/10 rounded-full px-4 py-2 text-sm text-white/60"
+              className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium border"
+              style={{
+                background: 'rgba(255,255,255,0.04)',
+                borderColor: 'rgba(255,255,255,0.1)',
+                color: 'rgba(255,255,255,0.55)',
+              }}
             >
               <span>{icon}</span>
               {text}
             </span>
           ))}
         </div>
+
+        {/* Solo link */}
+        <button
+          onClick={() => navigate('/learn')}
+          className="text-sm transition-all duration-200 hover:underline"
+          style={{ color: 'rgba(255,255,255,0.3)' }}
+          onMouseEnter={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.6)')}
+          onMouseLeave={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.3)')}
+        >
+          📚 Solo üben (Lernmodus)
+        </button>
       </div>
 
-      {/* Footer */}
-      <p className="absolute bottom-6 text-white/20 text-xs">
-        MatheDuell v1.0 – Viel Spaß beim Lernen!
+      <p className="absolute bottom-5 text-xs" style={{ color: 'rgba(255,255,255,0.15)' }}>
+        MatheDuell – Viel Spaß!
       </p>
     </div>
   );

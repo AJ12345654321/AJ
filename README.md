@@ -1,6 +1,6 @@
-# MatheDuell – Mathe lernen & spielen
+# MatheDuell – Gimkit-inspiriertes Mathe-Spiel
 
-Ein interaktives Mathe-Lernspiel mit Einzelspieler-Lernmodus und Echtzeit-Multiplayer-Duell.
+Ein multiplayer-fähiges Mathe-Lernspiel im Gimkit-Stil mit Münz-Wirtschaft, Shop, Upgrades und Live-Bestenliste.
 
 ## Tech Stack
 
@@ -10,49 +10,47 @@ Ein interaktives Mathe-Lernspiel mit Einzelspieler-Lernmodus und Echtzeit-Multip
 
 ---
 
-## Schnellstart
+## Starten
 
-### 1. Backend starten
-
-```bash
-cd backend
-npm install
-npm start
-# oder für Entwicklung (mit auto-reload):
-npm run dev
-```
-
-Der Server läuft auf **http://localhost:3001**.
-
-### 2. Frontend starten
+### Backend
 
 ```bash
-cd frontend
-npm install
-npm run dev
+cd backend && npm install && npm start
 ```
 
-Das Frontend öffnet sich auf **http://localhost:5173**.
+Server läuft auf **http://localhost:3001**
+
+### Frontend (neues Terminal)
+
+```bash
+cd frontend && npm install && npm run dev
+```
+
+### Öffne http://localhost:5173
 
 ---
 
-## App-Funktionen
+## Spielmechanik
 
-### Lernmodus (`/learn`)
-- Matheaufgaben in 3 Schwierigkeitsstufen:
-  - **Leicht**: Addition & Subtraktion, Zahlen 1–10
-  - **Mittel**: +/−/×, Zahlen 1–50
-  - **Schwer**: Alle Operationen (÷ mit ganzzahligem Ergebnis) + Brüche, Zahlen 1–100
-- Streak-Counter (3er-Serie = Bonuspunkte)
-- 3 Leben
-- Sofortiges Feedback mit Animation
+- **Host** erstellt ein Spiel und erhält einen Raumcode
+- **Spieler** treten mit Name + Code bei
+- Jeder beantwortet Fragen **im eigenen Tempo** (Multiple Choice, 4 Optionen)
+- Richtige Antwort: **100 × Multiplikator** Münzen verdienen
+- **Streak-Bonus**: 3 richtig in Folge → +50%; 7 in Folge → +100%
+- **Falsche Antwort**: Streak zurück auf 0, −5% Münzen (min. 0)
+- **Shop**: Münzen ausgeben für Multiplikatoren und Schutz-Items
+- **Live-Bestenliste**: Echtzeit-Rangliste aller Spieler
+- **Host** kann das Spiel starten und beenden
 
-### Mehrspieler-Duell (`/multiplayer`)
-- Spieler erstellt einen Raum und erhält einen 6-stelligen Code
-- Zweiter Spieler tritt mit dem Code bei
-- Beide sehen dieselbe Aufgabe gleichzeitig
-- Wer zuerst richtig antwortet, bekommt einen Punkt
-- Erster mit **10 Punkten** gewinnt
+## Shop-Items
+
+| Item | Kosten | Effekt |
+|------|--------|--------|
+| ⚡ ×2 Multiplikator | 500 | Verdiene doppelt |
+| 🔥 ×3 Multiplikator | 2.500 | Verdiene dreifach |
+| 💫 ×5 Multiplikator | 8.000 | Verdiene 5× so viel |
+| 🛡️ Streak-Schutz | 750 | Schützt Streak einmal (Verbrauchsgut) |
+| 🔰 Verlust-Schutz | 1.200 | Verhindert Verlust einmal (Verbrauchsgut) |
 
 ---
 
@@ -63,21 +61,24 @@ Das Frontend öffnet sich auf **http://localhost:5173**.
 ├── frontend/
 │   ├── src/
 │   │   ├── components/
-│   │   │   ├── Home.jsx            # Startseite mit Hero-Bereich
-│   │   │   ├── LearningMode.jsx    # Einzelspieler-Lernmodus
-│   │   │   ├── MultiplayerLobby.jsx# Lobby (Raum erstellen/beitreten)
-│   │   │   ├── GameRoom.jsx        # Multiplayer-Spielraum
-│   │   │   ├── ScoreBoard.jsx      # Live-Punktestand für beide Spieler
-│   │   │   └── MathQuestion.jsx    # Wiederverwendbare Aufgaben-Komponente
-│   │   ├── App.jsx                 # Router
+│   │   │   ├── Home.jsx          # Startseite
+│   │   │   ├── HostSetup.jsx     # Spiel erstellen
+│   │   │   ├── JoinGame.jsx      # Spiel beitreten
+│   │   │   ├── WaitingRoom.jsx   # Warteraum
+│   │   │   ├── GameScreen.jsx    # Haupt-Spielbildschirm
+│   │   │   ├── EndScreen.jsx     # Ergebnisse & Podium
+│   │   │   ├── LearningMode.jsx  # Solo-Lernmodus
+│   │   │   └── MathQuestion.jsx  # Hilfs-Komponente
+│   │   ├── App.jsx               # Router
+│   │   ├── socket.js             # Socket.io Singleton
 │   │   ├── main.jsx
-│   │   └── index.css               # Tailwind + Custom Animations
+│   │   └── index.css             # Tailwind + Animationen
 │   ├── vite.config.js
 │   ├── tailwind.config.js
 │   └── package.json
 │
 └── backend/
-    ├── server.js                   # Express + Socket.io Server
+    ├── server.js                 # Express + Socket.io Server
     └── package.json
 ```
 
@@ -85,14 +86,18 @@ Das Frontend öffnet sich auf **http://localhost:5173**.
 
 ## Socket.io Events
 
-| Event               | Richtung         | Beschreibung                              |
-|---------------------|------------------|-------------------------------------------|
-| `create-room`       | Client → Server  | Erstellt einen neuen Raum                 |
-| `join-room`         | Client → Server  | Tritt einem Raum bei                      |
-| `game-start`        | Server → Clients | Spiel beginnt (beide Spieler da)          |
-| `answer`            | Client → Server  | Antwort des Spielers                      |
-| `score-update`      | Server → Clients | Aktualisierter Punktestand                |
-| `new-question`      | Server → Clients | Neue Aufgabe nach korrekter Antwort       |
-| `wrong-answer`      | Server → Client  | Falsche Antwort (nur an den Sender)       |
-| `game-over`         | Server → Clients | Spielende mit Gewinner                    |
-| `opponent-disconnected` | Server → Client | Gegner hat getrennt                   |
+| Event | Richtung | Beschreibung |
+|-------|----------|--------------|
+| `create-game` | Client → Server | Spiel erstellen (Host) |
+| `join-game` | Client → Server | Spiel beitreten (Spieler) |
+| `start-game` | Client → Server | Spiel starten (nur Host) |
+| `submit-answer` | Client → Server | Antwort absenden |
+| `buy-item` | Client → Server | Shop-Artikel kaufen |
+| `end-game` | Client → Server | Spiel beenden (nur Host) |
+| `player-joined` | Server → Room | Neuer Spieler in Warteraum |
+| `game-started` | Server → Room | Spiel gestartet |
+| `answer-result` | Server → Player | Ergebnis + nächste Frage |
+| `leaderboard-update` | Server → Room | Live-Bestenliste |
+| `item-purchased` | Server → Player | Kauf erfolgreich |
+| `game-over` | Server → Room | Spielende mit Ergebnissen |
+| `host-left` | Server → Room | Host hat Verbindung getrennt |
