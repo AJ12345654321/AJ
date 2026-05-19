@@ -6,7 +6,10 @@ import JoinGame from './components/JoinGame.jsx';
 import WaitingRoom from './components/WaitingRoom.jsx';
 import GameScreen from './components/GameScreen.jsx';
 import EndScreen from './components/EndScreen.jsx';
-import LearningMode from './components/LearningMode.jsx';
+import SubjectSelect from './components/SubjectSelect.jsx';
+import TopicSelect from './components/TopicSelect.jsx';
+import FlashcardMode from './components/FlashcardMode.jsx';
+import QuizMode from './components/QuizMode.jsx';
 
 export default function App() {
   return (
@@ -18,7 +21,10 @@ export default function App() {
         <Route path="/waiting/:roomCode" element={<WaitingRoom />} />
         <Route path="/game/:roomCode" element={<GameScreen />} />
         <Route path="/results/:roomCode" element={<EndScreen />} />
-        <Route path="/learn" element={<LearningMode />} />
+        <Route path="/learn" element={<SubjectSelect />} />
+        <Route path="/learn/:subjectId" element={<TopicSelect />} />
+        <Route path="/learn/:subjectId/:topicId/cards" element={<FlashcardMode />} />
+        <Route path="/learn/:subjectId/:topicId/quiz" element={<QuizMode />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

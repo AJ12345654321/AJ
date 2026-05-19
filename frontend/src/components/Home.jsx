@@ -95,15 +95,27 @@ export default function Home() {
           ))}
         </div>
 
-        {/* Solo link */}
+        {/* Learn button */}
         <button
           onClick={() => navigate('/learn')}
-          className="text-sm transition-all duration-200 hover:underline"
-          style={{ color: 'rgba(255,255,255,0.3)' }}
-          onMouseEnter={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.6)')}
-          onMouseLeave={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.3)')}
+          className="group text-base py-4 px-8 rounded-2xl font-bold flex items-center justify-center gap-2 mx-auto transition-all duration-200 hover:scale-105 active:scale-95 border-2"
+          style={{
+            background: 'rgba(16,185,129,0.12)',
+            borderColor: 'rgba(16,185,129,0.4)',
+            color: '#6ee7b7',
+            boxShadow: '0 0 20px rgba(16,185,129,0.12)',
+          }}
+          onMouseEnter={e => {
+            e.currentTarget.style.background = 'rgba(16,185,129,0.22)';
+            e.currentTarget.style.boxShadow = '0 0 35px rgba(16,185,129,0.3)';
+          }}
+          onMouseLeave={e => {
+            e.currentTarget.style.background = 'rgba(16,185,129,0.12)';
+            e.currentTarget.style.boxShadow = '0 0 20px rgba(16,185,129,0.12)';
+          }}
         >
-          📚 Solo üben (Lernmodus)
+          <span className="text-xl group-hover:scale-110 transition-transform">📚</span>
+          Solo lernen – Karteikarten &amp; Quiz
         </button>
       </div>
 
