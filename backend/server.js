@@ -2,6 +2,7 @@ const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
 const cors = require('cors');
+const Anthropic = require('@anthropic-ai/sdk');
 
 const app = express();
 app.use(cors({ origin: 'http://localhost:5173' }));
@@ -217,9 +218,56 @@ function broadcastLeaderboard(roomCode, room) {
   io.to(roomCode).emit('leaderboard-update', { leaderboard });
 }
 
+// ─── Anthropic client ────────────────────────────────────────────────────────
+const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+
 // ─── HTTP Routes ──────────────────────────────────────────────────────────────
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', rooms: rooms.size });
+});
+
+app.post('/api/hint', async (req, res) => {
+  try {
+    const { question, wrongAnswer, correctAnswer, difficulty } = req.body;
+
+    if (!question || correctAnswer === undefined) {
+      return res.status(400).json({ error: 'question and correctAnswer are required' });
+    }
+
+    const systemText = 'Du bist ein freundlicher Mathe-Lernassistent. Erkläre kurz und klar auf Deutsch, warum eine Antwort falsch ist und wie man zur richtigen Antwort kommt. Halte dich unter 3 Sätzen.';
+    const userText = `Die Aufgabe lautet: ${question}\nDie gewählte Antwort war: ${wrongAnswer}\nDie richtige Antwort ist: ${correctAnswer}\n\nBitte erkläre kurz, warum die Antwort falsch war und wie man es richtig löst.`;
+
+    // Build content blocks — never include empty text blocks
+    const systemBlocks = systemText.trim()
+      ? [{ type: 'text', text: systemText.trim() }]
+      : [];
+
+    const userBlocks = userText.trim()
+      ? [{ type: 'text', text: userText.trim() }]
+      : [];
+
+    if (!userBlocks.length) {
+      return res.status(400).json({ error: 'Cannot generate hint for empty question.' });
+    }
+
+    const messages = [{ role: 'user', content: userBlocks }];
+
+    const requestParams = { model: 'claude-opus-4-7', max_tokens: 256, messages };
+    if (systemBlocks.length) requestParams.system = systemBlocks;
+
+    const response = await anthropic.messages.create(requestParams);
+
+    const hintText = response.content
+      .filter(b => b.type === 'text' && b.text && b.text.trim())
+      .map(b => b.text)
+      .join('\n');
+
+    res.json({ hint: hintText });
+  } catch (err) {
+    console.error('hint error:', err);
+    const status = err.status || 500;
+    res.status(status).json({ error: err.message || 'Fehler beim Generieren des Hinweises.' });
+  }
 });
 
 // ─── Socket.io Events ─────────────────────────────────────────────────────────

@@ -126,12 +126,40 @@ export default function LearningMode() {
   const [selected, setSelected] = useState(null); // index selected
   const [result, setResult] = useState(null); // 'correct' | 'wrong'
   const [particles, setParticles] = useState([]);
+  const [hint, setHint] = useState(null);
+  const [hintLoading, setHintLoading] = useState(false);
 
   const nextQuestion = useCallback((diff) => {
     setCurrentQ(generateQuestion(diff || difficulty));
     setSelected(null);
     setResult(null);
+    setHint(null);
+    setHintLoading(false);
   }, [difficulty]);
+
+  const fetchHint = async () => {
+    if (!currentQ || hintLoading) return;
+    setHintLoading(true);
+    setHint(null);
+    try {
+      const res = await fetch('http://localhost:3001/api/hint', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          question: currentQ.question,
+          wrongAnswer: selected !== null ? currentQ.options[selected] : '?',
+          correctAnswer: currentQ.options[currentQ.correctIndex],
+          difficulty,
+        }),
+      });
+      const data = await res.json();
+      setHint(data.hint || data.error || 'Kein Hinweis verfügbar.');
+    } catch {
+      setHint('Hinweis konnte nicht geladen werden.');
+    } finally {
+      setHintLoading(false);
+    }
+  };
 
   useEffect(() => {
     if (difficulty) nextQuestion(difficulty);
@@ -315,11 +343,43 @@ export default function LearningMode() {
 
           {/* Answer result */}
           {result && (
-            <div
-              className="text-center text-xl font-black mb-4 animate-bounce-in"
-              style={{ color: result === 'correct' ? '#10b981' : '#ef4444' }}
-            >
-              {result === 'correct' ? '✓ Richtig! 🎉' : `✗ Falsch! Richtig: ${currentQ?.options[currentQ?.correctIndex]}`}
+            <div className="mb-4 animate-bounce-in">
+              <div
+                className="text-center text-xl font-black mb-3"
+                style={{ color: result === 'correct' ? '#10b981' : '#ef4444' }}
+              >
+                {result === 'correct' ? '✓ Richtig! 🎉' : `✗ Falsch! Richtig: ${currentQ?.options[currentQ?.correctIndex]}`}
+              </div>
+              {result === 'wrong' && !hint && (
+                <div className="text-center">
+                  <button
+                    onClick={fetchHint}
+                    disabled={hintLoading}
+                    className="text-sm py-2 px-4 rounded-xl font-semibold transition-all duration-200"
+                    style={{
+                      background: hintLoading ? 'rgba(167,139,250,0.2)' : 'rgba(167,139,250,0.15)',
+                      border: '1px solid rgba(167,139,250,0.4)',
+                      color: '#a78bfa',
+                      cursor: hintLoading ? 'wait' : 'pointer',
+                    }}
+                  >
+                    {hintLoading ? '⏳ Lade Hinweis…' : '💡 KI-Hinweis anzeigen'}
+                  </button>
+                </div>
+              )}
+              {hint && (
+                <div
+                  className="rounded-xl p-4 mt-2 text-sm leading-relaxed"
+                  style={{
+                    background: 'rgba(167,139,250,0.08)',
+                    border: '1px solid rgba(167,139,250,0.25)',
+                    color: 'rgba(255,255,255,0.8)',
+                  }}
+                >
+                  <span style={{ color: '#a78bfa', fontWeight: 700 }}>💡 Hinweis: </span>
+                  {hint}
+                </div>
+              )}
             </div>
           )}
 
